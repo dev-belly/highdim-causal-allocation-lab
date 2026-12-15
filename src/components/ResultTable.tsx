@@ -1,4 +1,5 @@
 import type { GridCellResult, EstimatorName } from '../core/types';
+import { downloadResultsCsv } from '../core/exportCsv';
 
 interface Props {
   results: GridCellResult[];
@@ -42,7 +43,16 @@ export function ResultTable({ results, estimators }: Props) {
   return (
     <>
       <div className="card">
-        <h2>估计量对比摘要（跨参数单元平均）</h2>
+        <div className="result-header">
+          <h2>估计量对比摘要（跨参数单元平均）</h2>
+          <button
+            type="button"
+            className="btn btn-ghost export-btn"
+            onClick={() => downloadResultsCsv(results, estimators)}
+          >
+            下载 CSV
+          </button>
+        </div>
         <div className="table-scroll">
           <table className="matrix">
             <thead>
