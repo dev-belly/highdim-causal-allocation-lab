@@ -1,11 +1,22 @@
 import type { EstimatorName, GridCellResult } from './types';
 
+export interface RunMetadata {
+  seed: number;
+  trialsPerCell: number;
+  totalCells: number;
+}
+
 const HEADER = [
+  'run_seed',
+  'trials_per_cell',
+  'cell_index',
+  'total_cells',
   'n',
   'p',
   'ate',
   'corr_type',
   'rho',
+  'block_size',
   'hetero_type',
   'hetero_strength',
   'assignment',
@@ -33,20 +44,26 @@ function csvCell(value: string | number | boolean): string {
 export function resultsToCsv(
   results: GridCellResult[],
   estimators: EstimatorName[],
+  run: RunMetadata,
 ): string {
   const rows: Array<Array<string | number | boolean>> = [Array.from(HEADER)];
 
-  for (const cell of results) {
+  for (const [index, cell] of results.entries()) {
     for (const estimator of estimators) {
       const summary = cell.summary[estimator];
       if (!summary) continue;
 
       rows.push([
+        run.seed,
+        run.trialsPerCell,
+        index,
+        run.totalCells,
         cell.params.n,
         cell.params.p,
         cell.params.ate,
         cell.params.corrType,
         cell.params.rho,
+        cell.params.blockSize ?? '',
         cell.params.heteroType,
         cell.params.heteroStrength,
         cell.params.assignment,
@@ -74,8 +91,9 @@ export function resultsToCsv(
 export function downloadResultsCsv(
   results: GridCellResult[],
   estimators: EstimatorName[],
+  run: RunMetadata,
 ): void {
-  const blob = new Blob(['\uFEFF', resultsToCsv(results, estimators)], {
+  const blob = new Blob(['\uFEFF', resultsToCsv(results, estimators, run)], {
     type: 'text/csv;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);

@@ -35,21 +35,32 @@ const cell: GridCellResult = {
   },
 };
 
+const run = { seed: 73, trialsPerCell: 80, totalCells: 4 };
+
 describe('resultsToCsv', () => {
   it('exports provenance and every reported metric in a stable row', () => {
-    const csv = resultsToCsv([cell], ['diff_in_means']);
+    const csv = resultsToCsv([cell], ['diff_in_means'], run);
     const lines = csv.trim().split('\n');
 
     expect(lines).toHaveLength(2);
     expect(lines[0]).toBe(
-      'n,p,ate,corr_type,rho,hetero_type,hetero_strength,assignment,n_strata,treat_prob,noise_sd,sparse,estimator,bias,sd,rmse,mean_se,coverage,mean_weight_abs_err,mean_utility_loss,mean_oos_utility,mean_oos_utility_shrunk',
+      'run_seed,trials_per_cell,cell_index,total_cells,n,p,ate,corr_type,rho,block_size,hetero_type,hetero_strength,assignment,n_strata,treat_prob,noise_sd,sparse,estimator,bias,sd,rmse,mean_se,coverage,mean_weight_abs_err,mean_utility_loss,mean_oos_utility,mean_oos_utility_shrunk',
     );
     expect(lines[1]).toBe(
-      '200,20,1,exchangeable,0.5,linear,0.5,stratified,4,0.5,1,true,diff_in_means,0.01,0.2,0.21,0.19,0.95,0.04,0.002,0.12,0.121',
+      '73,80,0,4,200,20,1,exchangeable,0.5,,linear,0.5,stratified,4,0.5,1,true,diff_in_means,0.01,0.2,0.21,0.19,0.95,0.04,0.002,0.12,0.121',
     );
   });
 
+  it('retains worker indices, planned grid size and block size for a partial run', () => {
+    const block: GridCellResult = {
+      ...cell,
+      params: { ...cell.params, corrType: 'block', blockSize: 5 },
+    };
+    const csv = resultsToCsv([cell, block], ['diff_in_means'], run);
+    expect(csv.trim().split('\n')[2]).toMatch(/^73,80,1,4,200,20,1,block,0\.5,5,/);
+  });
+
   it('keeps only estimators that exist in a cell summary', () => {
-    expect(resultsToCsv([cell], ['ols_adjusted']).trim().split('\n')).toHaveLength(1);
+    expect(resultsToCsv([cell], ['ols_adjusted'], run).trim().split('\n')).toHaveLength(1);
   });
 });

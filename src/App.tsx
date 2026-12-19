@@ -174,7 +174,11 @@ export default function App() {
                 </div>
               </div>
 
-              <ResultTable results={results} estimators={estsInResults} />
+              <ResultTable
+                results={results}
+                estimators={estsInResults}
+                run={{ seed: RUN_SEED, trialsPerCell, totalCells: progress.total }}
+              />
             </div>
           )}
         </div>
