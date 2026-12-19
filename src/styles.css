@@ -264,6 +264,20 @@ body {
   }
 }
 
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.result-header h2 { margin-bottom: 0; }
+.export-btn {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+}
+
 /* ---------- Table ---------- */
 .table-scroll {
   overflow-x: auto;

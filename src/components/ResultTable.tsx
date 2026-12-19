@@ -1,8 +1,10 @@
 import type { GridCellResult, EstimatorName } from '../core/types';
+import { downloadResultsCsv, type RunMetadata } from '../core/exportCsv';
 
 interface Props {
   results: GridCellResult[];
   estimators: EstimatorName[];
+  run: RunMetadata;
 }
 
 function covBadge(cov: number) {
@@ -12,7 +14,7 @@ function covBadge(cov: number) {
   return <span className="badge badge-bad">{(cov * 100).toFixed(1)}%</span>;
 }
 
-export function ResultTable({ results, estimators }: Props) {
+export function ResultTable({ results, estimators, run }: Props) {
   if (results.length === 0) return null;
 
   const summary = estimators.map((est) => {
@@ -42,7 +44,16 @@ export function ResultTable({ results, estimators }: Props) {
   return (
     <>
       <div className="card">
-        <h2>估计量对比摘要（跨参数单元平均）</h2>
+        <div className="result-header">
+          <h2>估计量对比摘要（跨参数单元平均）</h2>
+          <button
+            type="button"
+            className="btn btn-ghost export-btn"
+            onClick={() => downloadResultsCsv(results, estimators, run)}
+          >
+            下载 CSV
+          </button>
+        </div>
         <div className="table-scroll">
           <table className="matrix">
             <thead>
