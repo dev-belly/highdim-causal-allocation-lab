@@ -23,10 +23,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Preview patched Vite lockfile on the runner
-        run: |
-          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit vite@8.3.7
-          node -e "const pkgs = require('./package-lock.json').packages; for (const [name, pkg] of Object.entries(pkgs)) console.log('LOCK_ENTRY', JSON.stringify([name, pkg]))"
       - run: npm ci
       - run: npm test
       - run: npm audit
